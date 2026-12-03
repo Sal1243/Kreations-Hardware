@@ -1,21 +1,17 @@
 # Security requirements
 
 ## Implemented
-- Admin password held server-side; HMAC-signed, 8-hour, HttpOnly, Secure-in-production, SameSite=Strict cookie.
-- Admin route/API authorization checks; secrets never returned by API.
-- Production requires both `ADMIN_PASSWORD` and `ADMIN_SECRET`.
-- Zod server-side enquiry validation, field length caps, honeypot and process-local submission/login throttles.
-- HTTPS-only social/external manufacturer URL validation; no arbitrary admin HTML.
-- PostgreSQL parameters are bound in queries; no SQL interpolation from user input except a table name selected from a server-side enum.
+- No admin dashboard, admin pages, admin APIs, public content editor or enquiry-inbox endpoint is included.
+- Zod server-side enquiry validation, field length caps, honeypot and process-local submission throttling.
+- HTTPS-only social/external manufacturer URL validation; no arbitrary HTML input surface.
+- PostgreSQL parameters are bound in queries.
 - Security headers: `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options`.
-- Production without database refuses enquiry/content writes.
+- Production without a database refuses enquiry writes rather than returning a false success.
+- Database and Resend credentials are server-only environment variables.
 
 ## Before launch
-- Use strong secret-manager values and rotate them periodically.
-- Restrict admin access by operational policy/MFA at hosting layer if available.
 - Add shared rate limiting/WAF and origin/CSRF checks for a multi-instance deployment.
 - Set a strict Content-Security-Policy after validating Three.js and image sources.
 - Configure database TLS, least-privilege role, backups and restore drills.
-- Configure verified Resend sender; retain only lead data needed for business response; publish privacy notice/retention schedule.
-- Add authenticated media upload/object storage with file type, size and malware checks if upload is enabled.
-- Review dependency audit and penetration test before production.
+- Configure a verified Resend sender and recipient so staff can receive enquiry notifications; retain only lead data needed for business response and publish a privacy notice/retention schedule.
+- Review dependency audit and perform security testing before production lead collection.

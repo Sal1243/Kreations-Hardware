@@ -34,26 +34,73 @@
 - Valid enquiry without production PostgreSQL returned HTTP 503; admin login without secrets returned HTTP 503. No false success or test data persisted.
 - Forwarded HTTPS preview host resolved correctly in sitemap and robots.
 
-### Not tested / launch blockers
+### Not tested / launch blockers (initial implementation checkpoint; see latest status at end of this log)
 - No browser binary/automation runtime was available. Responsive visual inspection, keyboard walkthrough, contrast evaluation, reduced-motion rendering, real WebGL failure/context loss, touch gestures, image loading and PDF/QR display still need browser QA on desktop/mobile.
 - Production DB/migration, production admin secrets, Resend delivery, shared rate-limit/WAF, uploaded PDFs, original logo, product/brand source materials, legal/contact identity and social/WhatsApp destinations are not configured/verified.
 - A matching Vercel project exists, but no custom canonical domain is configured/approved. The current live preview runs from the production build on the workspace only; the existing Vercel deployment belongs to the README-only initial commit, not this showroom.
 
-### Current known issues
-- Product/brand/catalogue records remain empty intentionally; only category-level discovery is populated.
-- Admin login is disabled in the current preview until approved `ADMIN_PASSWORD` and `ADMIN_SECRET` are configured.
-- Production enquiry/content writes require persistent PostgreSQL; the development preview uses local JSON only.
+### Current known issues (as of latest entry)
+- The source tree now has a 24-entry catalogue library; 23 Drive IDs returned PDF responses and one Legs catalogue link is pending a QR rescan. PDF binaries remain on Drive; the Drive connector is still disconnected.
+- Godrej Safes and Hafele source editions differ from the supplied listing labels. The UI uses source-verified July 2026 and June 2026 editions, with original labels retained in `suppliedTitle`.
+- The source has no admin or product browsing routes, but the current live Vercel deployment still serves the older code until the latest source is published and manually redeployed.
+- `npm run typecheck`, `npm run lint` and `npm run build`, plus local production route/download smoke tests, pass for the current source.
+- Production enquiry writes require persistent PostgreSQL; without an admin inbox, configure verified email notifications or an approved database access process for lead visibility.
 - Process-local rate limiting is not suitable for multiple serverless instances; replace with shared storage/WAF before launch.
-- No media-upload pipeline; admin accepts approved URL/site paths.
 - A privacy notice and retention schedule need business/legal approval before production data collection.
 
-## 2026-11-29 — Repository and Vercel handoff update
+## 2026-11-29 — Repository/Vercel diagnosis (initial state, now fixed)
 
-- User supplied `https://github.com/Sal1243/Kreations-Hardware.git` and asked for a commit/deployment.
-- Read-only clone confirmed remote `main` contains only `README.md` at initial commit `2147d5e`; showroom files are not in that remote.
-- Vercel lookup now finds the matching `kreations-hardware` project linked to this repo and `main`. Project Git-triggered deployment is disabled; manual deployment must follow the site commit.
-- GitHub connector lookup returned `unsupported`; no GitHub CLI, token environment variable, SSH agent or Git credential helper is available to this workspace. No push/commit was made. The current remote branch must not be deployed as the showroom because it lacks the app.
-- Vercel project currently has no PostgreSQL/admin/email configuration. In production-style mode, enquiries return 503 without a DB and admin login is disabled without secrets.
-- No custom domain is configured/approved. Canonical `NEXT_PUBLIC_SITE_URL`, persistent database and lead handling are required before production launch.
-- The user's earlier request to remove admin and focus on a 3D landing page was not answered after clarification; current code retains the private admin and multi-page routes. Confirm before committing/deploying that scope.
-- The user-reported `https://kreations-hardware.vercel.app/` 404 was diagnosed via Vercel: the alias points to a `READY` deployment of the README-only commit `2147d5e`; project framework is unset (`null`). Vercel build events explicitly warn that output contains no `functions`, `static`, or `services` directory and no deployable files were prepared. This is an empty-source/build configuration issue, not a route bug in the tested workspace app.
+- User supplied `https://github.com/Sal1243/Kreations-Hardware.git` and asked for deployment to the existing Vercel project.
+- An earlier read-only check saw the initial README-only commit `2147d5e`; the Vercel alias then pointed to an empty deployment and returned 404. GitHub connector is unsupported here and no GitHub write credential is available, so no commit/push from this workspace was made.
+- A later read-only check found `main` advanced to `4330c3c877bd998eaa728f1cf0a6a3be51ede962` (`Add files via upload`). The Next.js app is in `Kreations-Hardware/`.
+- Vercel project `kreations-hardware` is linked to the supplied repo and production branch `main`; Git-triggered deployment creation is disabled.
+- The user chose to remove admin entirely. The current published `main` still contains `/admin` routes, with no admin credentials configured. Verified live `/admin` redirects to `/admin/login` (HTTP 200); health reports `adminConfigured:false`. A tested no-admin source patch is prepared locally but not live until pushed and redeployed.
+
+## 2026-11-29 — Main branch deployed to production
+
+- Updated Vercel project settings: Next.js, root `Kreations-Hardware`, install `npm ci`, build `npm run build`.
+- Manually deployed exact commit `4330c3c877bd998eaa728f1cf0a6a3be51ede962` as production deployment `dpl_ChQ6j4LaajXCAF1MGWAhrBpaPtk3`.
+- Vercel build succeeded with Next.js 15.5.29; deployment is `READY` / `PROMOTED`. Alias `https://kreations-hardware.vercel.app/` is assigned and returns HTTP 200.
+- Production HTTP smoke checks: `/`, `/about`, `/products`, `/brands`, `/catalogues`, `/wholesale`, `/contact` all returned HTTP 200.
+- `GET /api/health` returns `status:ok`, `persistenceConfigured:false`, `adminConfigured:false`, `ecommerce:false`. PostgreSQL and admin credentials are not configured; live enquiry/content writes and admin login are unavailable until the user approves/configures them. Email notifications are unconfigured too.
+- No production PostgreSQL migration, user-provided business/product source material, verified contacts/legal/privacy approval, or browser/mobile/WebGL QA was completed. Deployment is live but not lead-ready or a fully approved business launch.
+- Git-triggered deployments remain disabled, so later pushes to `main` will not auto-deploy. Follow-up source edits also require GitHub write access, which this session does not have.
+
+## 2026-11-29 — No-admin source patch prepared
+
+- The user explicitly chose to remove admin entirely. Removed `app/admin/`, `app/api/admin/`, `components/AdminLogin.tsx`, `components/AdminPanel.tsx`, `lib/auth.ts` and `docs/ADMIN_GUIDE.md` from the prepared source.
+- Removed admin-specific dashboard/login CSS, the footer login link, admin environment variables, admin health flag and content/enquiry mutation API helpers. Public content is read-only from reviewed source/database updates; public enquiry submission remains fail-closed without PostgreSQL.
+- Updated README, architecture, API, security, deployment and QA docs to the no-admin scope.
+- `npm run build`: passed; route manifest contains only public pages and `/api/enquiries`, `/api/health`, `/api/public-content`.
+- `npm run typecheck`: passed after rebuilding `.next` to clear stale route types. `npm run lint`: passed.
+- Production-start smoke test on the prepared build: public pages returned 200; `/admin`, `/admin/login`, `/api/admin/login`, `/api/admin/content`, and `/api/admin/enquiries` returned 404; `/api/health` no longer exposes `adminConfigured` and reports `persistenceConfigured:false`.
+- Packaged the ready-to-apply source tree as `/home/user/kreations-hardware-no-admin.zip` (77 files; 596,671 bytes; no secrets, admin routes, dashboard code, or dependency/build folders).
+- No GitHub commit/push or Vercel deployment was made for this patch. The live site remains on deployment `dpl_ChQ6j4LaajXCAF1MGWAhrBpaPtk3` until the prepared bundle is published and manually redeployed.
+
+## 2026-11-29 — Catalogue-first, no-product-browsing source prepared
+
+- Continued the no-admin source patch to meet the user's full navigation/content request: removed `app/products/`, `ProductBrowser.tsx`, `ProductGallery.tsx`, and `CategoryCard.tsx`; public sitemap has no product/category URLs and public-content API returns only published brands and catalogues.
+- Reworked manufacturer detail to list only separately named PDF catalogues (each has its own preview/download actions), rather than product lists. Updated manufacturer-directory copy, catalogue/contact/wholesale forms and homepage/footer copy to foreground the catalogue library and B2B enquiries.
+- Removed the stale `categories` prop from `app/layout.tsx`'s `SiteFooter` call. Reviewed public routes, header search, footer, homepage, sitemap and content API for product browsing paths; none remain. Free-text enquiry still accepts a visitor's hardware/catalogue interest, not a browseable product list.
+- Removed products/categories from the sitemap and public-content response. No commerce or admin routes were added. No product browsing pages or dedicated components remain in `app/` or `components/`.
+- Google Drive connector was rechecked and is `disconnected`. No catalogue PDF is present in `public/` or the workspace; `data/catalog.json` still has zero catalogue records and zero brand records. The catalogue UI is ready for one source-derived entry per real PDF, but user documents have not been imported, split or named.
+- Updated README, project/technical/business/product requirements, deployment, API/SEO/security/test/asset/risk/decision documentation to reflect B2B catalogue-only public discovery and the unavailable Drive PDFs. No invented catalogue titles or documents were introduced.
+- `npm run lint`: passed. `npm run build`: passed. `npm run typecheck`: initially reported stale `.next/types` references to the deleted product pages; after the production build refreshed generated types, `npm run typecheck` passed.
+- Production-start smoke test of the local build: `/`, `/about`, `/brands`, `/catalogues`, `/wholesale`, `/contact`, `/api/health`, `/api/public-content`, `/sitemap.xml` and `/robots.txt` returned 200; `/products`, `/products/smart-locks`, `/admin`, `/admin/login` and `/api/admin/content` returned 404. Sitemap contained no `/products` route; public content keys were only `brands` and `catalogues`; health retained `ecommerce:false` and `persistenceConfigured:false`.
+- The source patch remains local only. No Git commit/push or Vercel redeploy was made. The live Vercel site continues to serve the earlier deployment until an approved bundle is published and manually redeployed.
+- Remaining blocker for the user's specific catalogue request: connect Google Drive in this conversation or upload all source PDFs. Once accessible, publish each as a separately named PDF; if there is one master file, inspect it and confirm page boundaries/titles before splitting.
+- Rebuilt `/home/user/kreations-hardware-no-admin.zip` from the tested source, catalogue JSON and current docs (76 files; 606,830 bytes). ZIP integrity passed; it includes `data/catalogues.json` and `scripts/check-catalogue-links.mjs`, and excludes `node_modules`, `.next`, removed product/admin routes and placeholder PDFs. The ZIP is a source bundle for review/publishing, not a live deployment.
+
+## 2026-11-29 — Drive catalogue library integrated in source
+
+- The user supplied a 24-entry catalogue directory with 23 Google Drive file IDs; added each source record to `data/catalogues.json`. The missing “Kreations Hardware Legs 2025–26” QR URL is explicitly `pending`; no ID was inferred.
+- Added `lib/catalogue-library.ts` for typed data/URL/filename derivation and reusable `components/CatalogueCard.tsx`. The new `/catalogues` page uses the exact requested title/subtitle and provides 24 complete-document cards, type/year/edition labels, PDF badges, alphabetical brand browsing, search, brand/year/type filters, clear/reset states, direct new-tab Drive previews and pending-link fallback.
+- Added a same-origin allowlisted download proxy at `/api/catalogues/[id]/download`. It streams only known catalogue IDs, forwards byte ranges, sets a brand/title-derived `Content-Disposition` filename, rejects unexpected HTML/content types and returns a helpful error page for unavailable/pending files. Tested with every available record: local proxy returned HTTP 206, `%PDF-` bytes and a human-readable `.pdf` filename for 23 files. Pending and unknown IDs return 404 help pages.
+- Wired the catalogue-derived alphabetical brand directory into `/brands`, brand detail pages, home catalogue count and `/api/public-content` search. `/sitemap.xml` now includes the 18 supplied brands. No manufacturer logo files were supplied, so the cards show their brand names typographically without fabricated logos.
+- Reusable QA script `scripts/check-catalogue-links.mjs` and `npm run check:catalogue-links` added. Run passed for all 23 available links: Drive preview HTTP 200; ranged download HTTP 206 with `%PDF-` signature. The source file IDs remain on Drive; PDFs were not copied into the repo. The Drive app connector is still disconnected.
+- Inspected linked PDFs where supplied edition labels conflicted: Godrej Safes linked file/footer is July 2026 (`JULY-2026/V8`) rather than “2025 (April)”; Hafele linked cover/version is June 2026 rather than “Effective 1 Feb 2026”. Display editions were corrected to the accessible PDFs and original user labels kept in `suppliedTitle`. OZONE Safe & Lock cover says MRP effective 1 March 2026, so that record is type-filtered as `MRP List`.
+- User-supplied Drive filenames/content also identify some other lists as MRP; those entries are categorized `MRP List` while retaining the provided customer-facing titles where their edition is consistent. The missing Legs rescan remains an explicit unresolved link.
+- `npm run typecheck`: passed. `npm run lint`: passed without warnings. `npm run build`: passed and route manifest contains the new `/api/catalogues/[id]/download`; no product/admin routes.
+- Local production smoke on port 3102: public routes, `/api/public-content`, sitemap, robots and 18 sample brand routes returned 200; `/products`, `/products/*`, `/admin`, `/admin/login`, `/api/admin/content` returned 404. Catalogue page server-rendered 24 cards; public content returns 24 catalogues/18 brands and no products/categories; sitemap has no product paths.
+- No browser executable/automation is installed, so visual desktop/mobile review and in-browser filter interaction checks remain untested. Source is not pushed or live; current Vercel deployment remains older. The production local preview process is running as “Catalogue library preview” on port 3102.
+- Remaining customer decisions: provide the QR-rescanned file ID for Kreations Hardware Legs; confirm the PDF-verified Godrej/Hafele edition corrections (or send replacement IDs if the intended PDFs differ). After any record change, rerun link checks/build and regenerate the source ZIP. GitHub publish/manual Vercel deployment, database/lead notification, privacy approval and browser QA remain outstanding.

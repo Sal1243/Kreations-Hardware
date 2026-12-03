@@ -1,34 +1,36 @@
-# Product requirements
+# Catalogue library requirements
 
-## Visitor discovery
-- Browse six scope categories explicitly named by the brief: architectural hardware, furniture fittings, furniture accessories, door hardware, smart locks and glass fittings.
-- Search product records and filter by category and (when verified products exist) manufacturer; sort by featured or name.
-- Category detail pages explain that product-level details are confirmed on enquiry.
-- Product records support gallery images, brand/category relation, descriptive copy and specifications. No price, stock or availability field exists.
-- Product-specific enquiry prefill, related products in the same category and related category links are supported.
+## Customer experience
+- Library heading: **Explore Our Brand Catalogues**.
+- Subtitle: “Discover the latest product collections, brochures and updated price lists from leading international hardware brands.”
+- Every card represents one complete catalogue/brochure/price-list PDF, never an individual product.
+- Display brand name or an approved logo, title, edition/year, document type and PDF badge.
+- Preview opens the matching Drive PDF preview in a new tab; it must not navigate away from the library page.
+- Download streams the corresponding Drive file via a same-origin allowlisted route and sets a human-readable filename derived from brand/title.
+- Restricted/moved Drive files return a friendly unavailable page with links back to the library and contact. The card also explains that Google Drive permissions apply.
+- Search by brand/title. Filter by brand, year and type. Display an alphabetical brand index and a clear/reset action.
+- Types: `Price List`, `Product Catalogue`, `Brochure`, `MRP List`.
+- Responsive grid, premium neutral/brass/charcoal styling, subtle hover motion and reduced-motion support.
+- No fake product imagery or fabricated brand logos. Current cards use text-based brand names and abstract document motifs only.
 
-## Manufacturer directory
-- List verified manufacturer names and approved logo URLs.
-- Manufacturer detail route shows only published products and catalogues.
-- Copy states that a directory listing is informational and does not imply partnership/endorsement.
+## Supplied catalogue index
+- Source directory: user-provided catalogue list and Google Drive IDs.
+- 24 named records in `data/catalogues.json`: 23 with source IDs, one “Kreations Hardware Legs 2025–26” with `LINK_PENDING_QR_RESCAN` and no fabricated link.
+- `Godrej Safes Price List 2025 (April)` points to a PDF whose last page/footer identifies `JULY-2026/V8`; display the source-verified edition “Godrej Safes Price List 2026 (July)” and retain the supplied label in `suppliedTitle`.
+- `Hafele Price List Effective 1 Feb 2026` points to a PDF titled “PRICELIST-June 2026”/version Jun-26; display “Hafele Price List June 2026” and retain the supplied label in `suppliedTitle`.
+- The OZONE Safe & Lock PDF says MRP effective 1 March 2026, so it is categorized as `MRP List` even though the supplied title calls it a Price List.
+- Other categories are derived from the supplied title and visible Drive source filename where unambiguous; review if content/edition changes.
+- No Drive PDF bytes are checked into the repository; the complete documents stay on Drive.
 
-## Catalogues/resources
-- Published catalogue record includes title, verified PDF URL, manufacturer, category, description, revision and optional cover.
-- Visitors can open PDF previews, download files, search/filter by manufacturer/category, and generate a QR code only for a verified HTTPS resource destination.
-- No source QR destination is shown until the business PDF is recovered and each target validated.
+## Navigation and business constraints
+- Main discovery routes: catalogue library and alphabetical brand directory/details; about, wholesale and contact remain.
+- Remove product browsing pages/routes and product navigation; no individual product/price cards.
+- No cart, checkout, online payments, retail accounts/orders, admin dashboard, CMS or enquiry inbox.
+- Free-text form may accept a catalogue/brand/hardware enquiry.
 
-## Enquiry CTA replacement
-- Product detail: Enquire about this product/category.
-- Wholesale: choose Wholesale enquiry or Request a quotation.
-- Resource library: Request a catalogue.
-- WhatsApp deep link is enabled only when a verified international number is configured; otherwise routes to the contact page and discloses the missing detail.
-
-## Admin
-- Add/edit/delete categories, product records, manufacturers and catalogue records.
-- Edit legal name, email, phone, WhatsApp, address, social URLs, tagline and key homepage/About introductions.
-- View enquiries and update status.
-- Published flag gates public visibility.
-- No retail accounts, carts, prices, checkout, orders or payments.
-
-## Verified-data policy
-The current product catalogue is intentionally empty. The six category pages are portfolio-category overviews, not claimed SKU/product listings. Product and manufacturer records must be sourced from approved company material before publication.
+## Link safety and test evidence
+- Source file IDs are static, curated data; the download API never accepts arbitrary file IDs.
+- Preview URLs use `https://drive.google.com/file/d/{id}/preview`.
+- Download URLs use `https://drive.google.com/uc?export=download&id={id}` only on the server; the API streams and sets Content-Disposition.
+- All 23 supplied preview URLs and ranged downloads were checked anonymously during integration: preview HTTP 200; download HTTP 206 with a `%PDF` signature. Re-test at deployment because Drive permissions can change.
+- The pending entry has no preview or download URL until the actual QR rescan link is supplied.

@@ -5,14 +5,13 @@ import { ArrowUpRight, Compass, Layers3, MessageSquareText } from "lucide-react"
 import { getSiteContent } from "@/lib/repository";
 import { Eyebrow, SectionHeading, TextLink } from "@/components/Ui";
 import { Reveal } from "@/components/MotionSystem";
-import { CategoryCard } from "@/components/CategoryCard";
 
-export const metadata: Metadata = { title: "About Us", description: "Learn about Kreations Hardware, a premium wholesale digital showroom for architectural and furniture hardware." };
+export const metadata: Metadata = { title: "About Us", description: "Learn about Kreations Hardware, a premium wholesale showroom with a library of individually named catalogue PDFs." };
 
 const principles = [
-  { number: "01", icon: Compass, title: "A considered point of view", copy: "Product discovery begins with context: the room, the material and the way a detail will be used." },
-  { number: "02", icon: Layers3, title: "A broad hardware lens", copy: "From architectural and door hardware to furniture fittings, accessories, smart locks and glass fittings." },
-  { number: "03", icon: MessageSquareText, title: "A conversation, not a checkout", copy: "We help trade and project customers make enquiries, request quotations and access verified product information." },
+  { number: "01", icon: Compass, title: "A considered point of view", copy: "Catalogue discovery begins with context: the room, the material and the way a detail will be used." },
+  { number: "02", icon: Layers3, title: "A broad hardware lens", copy: "Explore catalogues covering architectural and door hardware, furniture fittings, accessories, smart locks and glass fittings." },
+  { number: "03", icon: MessageSquareText, title: "A conversation, not a checkout", copy: "We help trade and project customers make enquiries, request quotations and access verified catalogue information." },
 ];
 
 export default async function AboutPage() {
@@ -26,7 +25,7 @@ export default async function AboutPage() {
     </section>
 
     <section className="about-intro section-pad">
-      <div className="container about-intro__grid"><div className="about-intro__label"><Eyebrow>Who we are</Eyebrow><span>01 / THE PRACTICE</span></div><Reveal className="about-intro__copy"><p className="large-copy">Kreations Hardware is a <em>professional wholesale supplier</em> showcasing architectural hardware, furniture fittings, furniture accessories, door hardware, smart locks and glass fittings.</p><p>{content.settings.aboutIntroduction}</p><div className="about-intro__actions"><Link className="button button--dark" href="/products">Explore the portfolio <ArrowUpRight size={16} /></Link><TextLink href="/wholesale">How wholesale enquiries work</TextLink></div></Reveal></div>
+      <div className="container about-intro__grid"><div className="about-intro__label"><Eyebrow>Who we are</Eyebrow><span>01 / THE PRACTICE</span></div><Reveal className="about-intro__copy"><p className="large-copy">Kreations Hardware is a <em>professional wholesale supplier</em> sharing clearly named catalogues for architectural hardware, furniture fittings, accessories, door hardware, smart locks and glass fittings.</p><p>{content.settings.aboutIntroduction}</p><div className="about-intro__actions"><Link className="button button--dark" href="/catalogues">Browse PDF catalogues <ArrowUpRight size={16} /></Link><TextLink href="/wholesale">How wholesale enquiries work</TextLink></div></Reveal></div>
     </section>
 
     <section className="about-values section-pad section-pad--dark">
@@ -36,10 +35,9 @@ export default async function AboutPage() {
     </section>
 
     <section className="about-categories section-pad">
-      <div className="container"><div className="categories-section__head"><SectionHeading eyebrow="Our portfolio" title={<>A world of details,<br /><em>one place to begin.</em></>} text="The categories below reflect the verified business scope supplied for this project. Individual products and manufacturer information will be added after source material is reviewed." /><Reveal><TextLink href="/brands">Manufacturer directory</TextLink></Reveal></div>
-      <div className="category-grid">{content.categories.filter((category) => category.published).slice(0, 3).map((category, i) => <CategoryCard key={category.id} category={category} index={i} />)}</div></div>
+      <div className="container"><div className="categories-section__head"><SectionHeading eyebrow="The catalogue library" title={<>Each PDF, clearly named.<br /><em>Easy to download.</em></>} text="Browse the separate documents, open a preview and download the individual catalogue you need." /><Reveal delay={120}><TextLink href="/catalogues">Open the PDF library</TextLink></Reveal></div></div>
     </section>
 
-    <section className="about-note container"><span className="about-note__mark">KH</span><div><Eyebrow>Transparent by design</Eyebrow><h2>Trust starts with<br /><em>what’s confirmed.</em></h2><p>We do not publish unverified product specifications, manufacturer relationships, business history or service commitments. The showroom grows as approved material is added.</p></div><TextLink href="/contact">Ask us a question</TextLink></section>
+    <section className="about-note container"><span className="about-note__mark">KH</span><div><Eyebrow>Transparent by design</Eyebrow><h2>Trust starts with<br /><em>what’s confirmed.</em></h2><p>Catalogue titles and editions are checked against the supplied directory and source files where possible. A missing QR rescan is clearly marked, and no replacement link is guessed.</p></div><TextLink href="/contact">Ask us a question</TextLink></section>
   </main>;
 }

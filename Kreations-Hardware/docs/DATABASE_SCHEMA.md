@@ -13,8 +13,8 @@ Apply `db/migrations/0001_init.sql` to PostgreSQL 14+.
 ## Relationships and indexes
 `products.category_id` -> categories (RESTRICT), `products.brand_id` -> brands (SET NULL), `catalogues.brand_id` -> brands (SET NULL), `catalogues.category_id` -> categories (SET NULL). Indexes support product/category/brand publication filters, catalogue brand filters and enquiry recency/status queries.
 
-## Explicitly absent
-No users/customer-shopping table, cart, order, order-item, payment, transaction, checkout, purchase-history or retail-price tables.
+## Public exposure and explicitly absent records
+The legacy categories/products tables are not exposed through public browsing pages, navigation, sitemap or the public-content API. Product/category page routes and listing components have been removed; catalogues and manufacturer information are the only public discovery surfaces. No users/customer-shopping table, cart, order, order-item, payment, transaction, checkout, purchase-history or retail-price tables exist.
 
 ## Development persistence
 For local development without `DATABASE_URL`, content and enquiries use JSON files. This adapter is deliberately disabled on Vercel and in production because serverless filesystem writes are not durable. Migration/database configuration is mandatory before accepting production leads.

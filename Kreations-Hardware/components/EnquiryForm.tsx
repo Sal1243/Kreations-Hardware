@@ -44,7 +44,7 @@ export function EnquiryForm({ type = "contact", initialProduct = "", submitLabel
       <label className="field"><span>Company <small>Optional</small></span><input name="company" autoComplete="organization" placeholder="Company or studio" maxLength={120} /></label>
       <label className="field"><span>Email address <b>*</b></span><input name="email" type="email" autoComplete="email" placeholder="you@company.com" required maxLength={254} /></label>
       <label className="field"><span>Phone number <b>*</b></span><input name="phone" type="tel" autoComplete="tel" placeholder="Include country code" required minLength={7} maxLength={30} /></label>
-      <label className="field field--full"><span>Products or categories of interest <small>Optional · list multiple if useful</small></span><input name="product" defaultValue={initialProduct} placeholder="Tell us what you are looking for" maxLength={320} /></label>
+      <label className="field field--full"><span>Catalogue or hardware interest <small>Optional · list a title or range</small></span><input name="product" defaultValue={initialProduct} placeholder="Catalogue title or requirement" maxLength={320} /></label>
       <label className="field"><span>Quantity requirement <small>Optional</small></span><input name="quantity" placeholder="Approximate or per-line quantities" maxLength={80} /></label>
       <label className="field field--full"><span>How can we help? <b>*</b></span><textarea name="message" rows={compact ? 3 : 4} placeholder="Share a little about your project or requirement…" required minLength={10} maxLength={3000} /></label>
     </div>

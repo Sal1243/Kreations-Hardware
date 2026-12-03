@@ -15,7 +15,3 @@ export const enquirySchema = z.object({
   website: z.string().max(0).optional(),
 });
 
-export const enquiryStatusSchema = z.object({
-  id: z.string().uuid(),
-  status: z.enum(["new", "in-progress", "responded", "closed"]),
-});

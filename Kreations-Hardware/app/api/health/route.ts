@@ -7,7 +7,6 @@ export async function GET() {
     status: "ok",
     service: "kreations-hardware-showroom",
     persistenceConfigured: Boolean(process.env.DATABASE_URL),
-    adminConfigured: Boolean(process.env.ADMIN_PASSWORD && (process.env.ADMIN_SECRET || process.env.NODE_ENV !== "production")),
     ecommerce: false,
   });
 }

@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { ArrowUpRight, Instagram, Linkedin, Facebook, Youtube } from "lucide-react";
 import { BrandMark } from "@/components/BrandMark";
-import type { BusinessSettings, Category } from "@/lib/types";
+import type { BusinessSettings } from "@/lib/types";
 import { safeExternalUrl } from "@/lib/utils";
 
 const socialIcons: Record<string, typeof Instagram> = { instagram: Instagram, linkedin: Linkedin, facebook: Facebook, youtube: Youtube };
 
-export function SiteFooter({ settings, categories }: { settings: BusinessSettings; categories: Category[] }) {
+export function SiteFooter({ settings }: { settings: BusinessSettings }) {
   const socials = (settings.socialLinks ?? []).map((item) => ({ ...item, url: safeExternalUrl(item.url) })).filter((item) => item.url);
   return (
     <footer className="site-footer">
@@ -26,16 +26,15 @@ export function SiteFooter({ settings, categories }: { settings: BusinessSetting
         </div>
         <div className="footer-nav-group">
           <span className="footer-label">Discover</span>
-          <Link href="/products">Product portfolio</Link>
-          <Link href="/brands">Manufacturer portfolio</Link>
-          <Link href="/catalogues">Catalogues & resources</Link>
+          <Link href="/catalogues">PDF catalogue library</Link>
+          <Link href="/brands">Manufacturer directory</Link>
           <Link href="/about">About us</Link>
         </div>
         <div className="footer-nav-group">
           <span className="footer-label">For business</span>
           <Link href="/wholesale">Wholesale enquiries</Link>
           <Link href="/contact">Contact us</Link>
-          {categories.slice(0, 3).map((category) => <Link key={category.id} href={`/products/${category.slug}`}>{category.name}</Link>)}
+          <Link href="/catalogues">Download catalogues</Link>
         </div>
         <div className="footer-contact">
           <span className="footer-label">Get in touch</span>
@@ -45,7 +44,7 @@ export function SiteFooter({ settings, categories }: { settings: BusinessSetting
           {socials.length ? <div className="footer-socials">{socials.map((social) => { const Icon = socialIcons[social.label.toLowerCase()] ?? ArrowUpRight; return <a key={social.url} href={social.url} target="_blank" rel="noreferrer" aria-label={social.label}><Icon size={17} /></a>; })}</div> : <span className="footer-pending footer-pending--social">Social links will appear here when verified</span>}
         </div>
       </div>
-      <div className="footer-bottom container"><span>© {new Date().getFullYear()} Kreations Hardware</span><span>Designed around the details.</span><Link href="/admin/login">Admin <ArrowUpRight size={12} /></Link></div>
+      <div className="footer-bottom container"><span>© {new Date().getFullYear()} Kreations Hardware</span><span>Designed around the details.</span></div>
     </footer>
   );
 }

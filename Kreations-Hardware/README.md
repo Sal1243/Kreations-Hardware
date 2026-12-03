@@ -1,6 +1,6 @@
-# Kreations Hardware — B2B Digital Showroom
+# Kreations Hardware — B2B Catalogue Library
 
-A Next.js 15 / React 19 / TypeScript corporate website for wholesale product discovery, verified manufacturer and catalogue information, and business enquiries. There is intentionally **no e-commerce**: no cart, checkout, payment gateway, retail accounts or orders.
+A Next.js 15 / React 19 / TypeScript corporate website for a premium wholesale hardware catalogue library and business enquiries. Visitors browse complete brand catalogues, brochures and price lists—not individual product listings—and preview or download each whole PDF. There is intentionally no admin dashboard or e-commerce flow.
 
 ## Run locally
 
@@ -10,7 +10,7 @@ npm install
 npm run dev
 ```
 
-The local development server listens on `http://localhost:3000`. Local enquiry and content changes are written to `data/enquiries.json` and `data/catalog.json` for development only. Set `ADMIN_PASSWORD` in `.env.local` to enable the admin sign-in locally.
+The development server listens on `http://localhost:3000`. Local enquiry submissions are stored in `data/enquiries.json` for development only. Catalogue directory metadata lives in `data/catalogues.json`; the corresponding PDFs are hosted in Google Drive and linked by the source file IDs supplied for this project.
 
 ## Build checks
 
@@ -18,16 +18,23 @@ The local development server listens on `http://localhost:3000`. Local enquiry a
 npm run typecheck
 npm run lint
 npm run build
+npm run check:catalogue-links
 ```
+
+`check:catalogue-links` verifies each available Drive preview and checks the first bytes of a ranged PDF download. It needs network access.
+
+## Catalogue library
+
+`/catalogues` contains the 24 supplied directory records: 23 working Drive PDF links and one Kreations Hardware Legs link awaiting QR rescan. Each full-document card includes brand, title, edition, document type, PDF badge, new-tab preview and a separately named download. Search and filters cover brand, year and document type; brand browsing is alphabetic. The download API only streams IDs present in the source JSON, sets a meaningful PDF filename, and returns a friendly unavailable page if Drive access changes. Preview links open directly in Google Drive without navigating away from the site.
+
+The 23 supplied links were checked during integration: Drive preview pages returned HTTP 200, and ranged downloads returned HTTP 206 with `%PDF` file signatures. Drive availability is still subject to the owner's sharing settings. No branded logos were supplied, so cards use brand names rather than fabricated logo artwork.
+
+Two provided catalogue labels differed from the linked PDF editions: the Godrej Safes source identifies July 2026, and the Hafele PDF identifies June 2026. Their displayed titles/editions use the accessible PDF's actual edition; the originally supplied labels remain in `data/catalogues.json` for traceability. See `docs/PROGRESS.md`.
 
 ## Production notes
 
-Production submissions require a persistent PostgreSQL `DATABASE_URL`; run `db/migrations/0001_init.sql` first. Configure both `ADMIN_PASSWORD` and `ADMIN_SECRET`. Email notifications are optional and need a verified Resend sender plus `RESEND_API_KEY`, `ENQUIRY_NOTIFICATION_EMAIL`, and `ENQUIRY_FROM_EMAIL`. See `docs/DEPLOYMENT_GUIDE.md`.
+Production enquiry submissions require a persistent PostgreSQL `DATABASE_URL`; run `db/migrations/0001_init.sql` first. With no admin inbox, configure a verified Resend sender/recipient (`RESEND_API_KEY`, `ENQUIRY_NOTIFICATION_EMAIL`, and `ENQUIRY_FROM_EMAIL`) if staff should receive enquiry emails. Alternatively, use an approved database access process. See `docs/DEPLOYMENT_GUIDE.md`.
 
-## Data status
+## Source-content boundaries
 
-The supplied business PDF (`KH WHOLESALE ALL BRANDS PDF.pdf`) and WordPress content were not available to this workspace. Accordingly, no product SKUs, manufacturer names, catalogue links, legal identity, contact details or social URLs have been invented. Six portfolio categories reflect only the project brief; product, brand and catalogue records start empty and can be added from `/admin` after they are verified. The generated architectural visuals are illustrative art direction, not authentic business or product photography.
-
-## Source of truth
-
-Project decisions and handover details live in `CLAUDE.md` and `docs/`. Keep `docs/PROGRESS.md` and `docs/DECISIONS.md` current as the project evolves.
+No PDF binaries were copied into the repository; the user supplied Google Drive IDs and the browser preview/download links are constructed from those IDs. Google Drive's authenticated connector is not connected in this session, but the 23 user-supplied public URLs were directly checked for accessible PDF responses. The second Kreations Hardware Legs link remains explicitly pending; no URL has been invented. Generated architectural visuals are illustrative art direction, not authentic products.

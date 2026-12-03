@@ -49,7 +49,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       <MotionSystem>
         <SiteHeader />
         <PageTransition>{children}</PageTransition>
-        <SiteFooter settings={content.settings} categories={content.categories.filter((category) => category.published)} />
+        <SiteFooter settings={content.settings} />
       </MotionSystem>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organization).replace(/</g, "\\u003c") }} />
     </body>
